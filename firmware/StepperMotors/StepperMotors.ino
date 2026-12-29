@@ -20,6 +20,11 @@ int DIR1 = 5;
 int STEP2 = 6;
 int DIR2 = 7;
 
+//setting pin used for setting the current on each driver
+int UART_TX
+//setting pin used for recieveing signals from the driver
+int UART_RX
+
 //using nullptr to prevent ESP32 from crashing if motor initialization fails (if motor object fails to connect to chosen ESP32 pins)
 FastAccelStepper *Stepper1 = nullptr; 
 FastAccelStepper *Stepper2 = nullptr;
@@ -38,9 +43,9 @@ void setup() {
   //energizing motor coils, holding torque prevents motor being turned by hand
   Stepper1->enableOutputs();
   //setting speed to 500 steps per second
-  Stepper1->setSpeedInHz(500);
+  Stepper1->setSpeedInHz(1700);
   //setting acceleration to 200 steps per second^2
-  Stepper1->setAcceleration(200);}
+  Stepper1->setAcceleration(1000);}
 
   if (Stepper2) 
   {Stepper2->setDirectionPin(DIR2);
@@ -48,23 +53,31 @@ void setup() {
   //energizing motor coils
   Stepper2->enableOutputs();
   //setting speed to 500 steps per second
-  Stepper2->setSpeedInHz(500);
+  Stepper2->setSpeedInHz(1700);
   //setting acceleration to 200 steps per second^2
-  Stepper2->setAcceleration(200);}
+  Stepper2->setAcceleration(1000);}
 
 }
 
 void loop() {
-  
+
+//move(steps) moves motor from its current position a specified number of steps, positive = forward, negative = backwards
+//moveTo(position) moves the motor to an exact position
+//runForward() spins the motor continiously forward at a given speed
+//runBackward() spins the motor continiously in the reverse direction at a given speed
+//keepRunning() spins motor continously in the direction its currently going
+//stopMove() Decelerates motor to a complete stop while keeping track of step position
+//forceStop Cuts off step pulses for an emergency stop can cause skipped steps
+
   //using if statement to check whether motor is already moving before sending another command to move, ! is the NOT operator so this if statement checks if stepper 1 isnt already running
   if (!Stepper1-> isRunning())
   //tells motor to move counterclockwise for 200 steps which is one full revolution
-  {Stepper1->move(200);}
+  {Stepper1->runForward();}
 
   if (!Stepper2-> isRunning())
-  //tells motor to move clockwise for 200 steps which is one full revolution
-  {Stepper2->move(-200);}
+  //tells motor to move continuously clockwise for 200 steps which is one full revolution
+  {Stepper2->runForward();}
 
-  delay(1000); //pauses for one second
+  //delay(1000); //pauses for one second
 
 }
