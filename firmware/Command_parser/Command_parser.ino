@@ -47,6 +47,27 @@ int errorLED = 2;
 FastAccelStepper *Stepper1 = nullptr; 
 FastAccelStepper *Stepper2 = nullptr;
 
+//homing function
+void homeMotors()
+{//Slow down speed for Homing so it damage anything on hardstop
+    Stepper1->setSpeedInHz(500);
+    Stepper2->setSpeedInHz(500);
+
+    //Homing
+    Stepper1->runBackward();
+    Stepper2->runBackward();
+    while (Stepper1->isRunning() || Stepper2->isRunning())
+    {
+    if (digitalRead(HOM1) == LOW && Stepper1->isRunning())
+    {Stepper1->forceStop();
+    Stepper1->setCurrentPosition(0);}
+    
+    if (digitalRead(HOM2) == LOW && Stepper2->isRunning())
+    {Stepper2->forceStop();
+    Stepper2->setCurrentPosition(0);}
+    delay(1);}
+}
+
 void setup() {
 
   Serial.begin(115200); //begins communication at 115200
@@ -90,6 +111,9 @@ void setup() {
   pinMode(errorLED, OUTPUT);
 
   Serial.println("Ready");
+
+  //call homing function so home motors so S command can work properly
+  homeMotors();
 }
 
 void loop() {
